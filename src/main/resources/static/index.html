@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Online Shopping System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            background-color: #4CAF50;
+            color: white;
+            padding: 20px;
+            border-radius: 5px;
+        }
+
+        .section {
+            background-color: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+        }
+
+        h3 {
+            color: #4CAF50;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 14px;
+        }
+
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .delete-btn {
+            background-color: #f44336;
+        }
+
+        .delete-btn:hover {
+            background-color: #da190b;
+        }
+
+        #result {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 3px;
+            white-space: pre-wrap;
+            font-family: monospace;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+<h1>🛒 Online Shopping System</h1>
+
+<!-- GET ALL -->
+<div class="section">
+    <h3>1. Get All Customers</h3>
+    <button onclick="getAllCustomers()">Get All</button>
+</div>
+
+<!-- GET BY ID -->
+<div class="section">
+    <h3>2. Get Customer by ID</h3>
+    <input type="text" id="getCustomerId" placeholder="Enter ID (e.g., C001)">
+    <button onclick="getCustomerById()">Search</button>
+</div>
+
+<!-- CREATE -->
+<div class="section">
+    <h3>3. Create New Customer</h3>
+    <input type="text" id="createId" placeholder="ID (e.g., C010)">
+    <input type="text" id="createName" placeholder="Name">
+    <input type="text" id="createEmail" placeholder="Email">
+    <button onclick="createCustomer()">Create</button>
+</div>
+
+<!-- UPDATE -->
+<div class="section">
+    <h3>4. Update Customer</h3>
+    <input type="text" id="updateId" placeholder="ID to update">
+    <input type="text" id="updateName" placeholder="New Name">
+    <input type="text" id="updateEmail" placeholder="New Email">
+    <button onclick="updateCustomer()">Update</button>
+</div>
+
+<!-- DELETE -->
+<div class="section">
+    <h3>5. Delete Customer</h3>
+    <input type="text" id="deleteId" placeholder="ID to delete">
+    <button class="delete-btn" onclick="deleteCustomer()">Delete</button>
+</div>
+
+<!-- RESULT -->
+<div class="section">
+    <h3>Response:</h3>
+    <div id="result">Waiting for request...</div>
+</div>
+
+<script>
+    const API = 'http://localhost:8080/api/customers';
+
+    function show(data) {
+        document.getElementById('result').textContent = JSON.stringify(data, null, 2);
+    }
+
+    // 1. GET ALL
+    async function getAllCustomers() {
+        try {
+            const res = await fetch(API);
+            const data = await res.json();
+            show(data);
+        } catch (err) {
+            show({ error: err.message });
+        }
+    }
+
+    // 2. GET BY ID
+    async function getCustomerById() {
+        const id = document.getElementById('getCustomerId').value;
+        if (!id) {
+            alert('Enter ID!');
+            return;
+        }
+        try {
+            const res = await fetch(`${API}/${id}`);
+            const data = await res.json();
+            show(data);
+        } catch (err) {
+            show({ error: err.message });
+        }
+    }
+
+    // 3. CREATE
+    async function createCustomer() {
+        const id = document.getElementById('createId').value;
+        const name = document.getElementById('createName').value;
+        const email = document.getElementById('createEmail').value;
+
+        if (!id || !name || !email) {
+            alert('Fill all fields!');
+            return;
+        }
+
+        try {
+            const res = await fetch(API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id, name, email })
+            });
+            const data = await res.json();
+            show(data);
+
+            if (res.status === 201) {
+                document.getElementById('createId').value = '';
+                document.getElementById('createName').value = '';
+                document.getElementById('createEmail').value = '';
+            }
+        } catch (err) {
+            show({ error: err.message });
+        }
+    }
+
+    // 4. UPDATE
+    async function updateCustomer() {
+        const id = document.getElementById('updateId').value;
+        const name = document.getElementById('updateName').value;
+        const email = document.getElementById('updateEmail').value;
+
+        if (!id || !name || !email) {
+            alert('Fill all fields!');
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API}/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email })
+            });
+            const data = await res.json();
+            show(data);
+        } catch (err) {
+            show({ error: err.message });
+        }
+    }
+
+    // 5. DELETE
+    async function deleteCustomer() {
+        const id = document.getElementById('deleteId').value;
+        if (!id) {
+            alert('Enter ID!');
+            return;
+        }
+
+        if (!confirm('Delete ' + id + '?')) {
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API}/${id}`, {
+                method: 'DELETE'
+            });
+            const data = await res.json();
+            show(data);
+
+            if (res.status === 200) {
+                document.getElementById('deleteId').value = '';
+            }
+        } catch (err) {
+            show({ error: err.message });
+        }
+    }
+
+    // Load on start
+    window.onload = function() {
+        show({
+            status: "Ready",
+            message: "Click any button to start"
+        });
+    };
+</script>
+</body>
+</html>
